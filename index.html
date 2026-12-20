@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You Khulood</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle, #2b0613 0%, #0d0105 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* حاوية القلوب الصغيرة المتطايرة في الخلفية */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .mini-heart {
+            position: absolute;
+            bottom: -30px;
+            color: rgba(255, 23, 68, 0.7);
+            animation: floatUp linear forwards;
+            user-select: none;
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.5);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.3) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            width: 340px;
+            height: 440px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        /* إطار عرض الصور */
+        .photo-frame {
+            position: absolute;
+            width: 280px;
+            height: 370px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 23, 68, 0.7);
+            border: 3px solid #ff1744;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.8s ease;
+            z-index: 1;
+            background-color: #000;
+        }
+
+        .photo-frame.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* حاوية نصفي القلب */
+        .heart-wrapper {
+            position: relative;
+            width: 220px;
+            height: 200px;
+            cursor: pointer;
+            z-index: 2;
+            animation: heartbeat 1.3s infinite;
+            transition: transform 0.5s ease;
+        }
+
+        .heart-wrapper.opened {
+            animation: none;
+            pointer-events: none;
+        }
+
+        /* نصف القلب الأيسر والأيمن */
+        .heart-half {
+            position: absolute;
+            top: 0;
+            width: 110px;
+            height: 200px;
+            overflow: hidden;
+            transition: transform 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 1s ease;
+        }
+
+        .heart-left {
+            left: 0;
+        }
+
+        .heart-right {
+            right: 0;
+        }
+
+        /* رسم شكل القلب بالكامل داخل كل نصف */
+        .heart-shape {
+            position: relative;
+            width: 220px;
+            height: 200px;
+        }
+
+        .heart-right .heart-shape {
+            left: -110px;
+        }
+
+        .heart-shape::before,
+        .heart-shape::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            width: 112px;
+            height: 180px;
+            background: linear-gradient(135deg, #ff1744, #b71c1c);
+            border-radius: 110px 110px 0 0;
+            box-shadow: 0 0 25px rgba(255, 23, 68, 0.8);
+        }
+
+        .heart-shape::before {
+            left: 110px;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart-shape::after {
+            left: 0;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        /* حركة فتح القلب */
+        .heart-wrapper.opened .heart-left {
+            transform: translateX(-180px) rotate(-20deg);
+            opacity: 0;
+        }
+
+        .heart-wrapper.opened .heart-right {
+            transform: translateX(180px) rotate(20deg);
+            opacity: 0;
+        }
+
+        /* نبض القلب */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.12); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.12); }
+        }
+
+        /* النص الإرشادي */
+        .hint {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #ff8a80;
+            letter-spacing: 1px;
+            transition: opacity 0.5s;
+            z-index: 2;
+        }
+
+        /* الرسالة النهائية تحت القلب */
+        .love-message {
+            margin-top: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff1744;
+            text-shadow: 0 0 15px rgba(255, 23, 68, 0.8), 0 0 30px #fff;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.2s ease;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .love-message.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية القلوب المتطايرة -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="container">
+        <!-- مكان عرض الصور -->
+        <div class="photo-frame" id="photoFrame">
+            <img id="slideImage" src="1.jpg" alt="Our Memories">
+        </div>
+
+        <!-- القلب المنقسم -->
+        <div class="heart-wrapper" id="heart" onclick="startShow()">
+            <div class="heart-half heart-left">
+                <div class="heart-shape"></div>
+            </div>
+            <div class="heart-half heart-right">
+                <div class="heart-shape"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint" id="hintText">اضغطي على القلب ❤️</div>
+    <div class="love-message" id="loveMsg">❤️ I love you khulood ❤️</div>
+
+    <script>
+        // ضع أسماء الصور الخاصة بك هنا بالترتيب
+        const images = [
+            "1.jpg",
+            "2.jpg",
+            "3.jpg",
+            "4.jpg",
+            "5.jpg",
+            "6.jpg"
+        ];
+
+        // توليد قلوب صغيرة متطايرة باستمرار في الخلفية
+        const heartsContainer = document.getElementById('floatingHearts');
+        const heartIcons = ['❤️', '💖', '💕', '💗'];
+
+        function spawnMiniHeart(burst = false) {
+            const heart = document.createElement('div');
+            heart.classList.add('mini-heart');
+            heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 16 + 12) + 'px';
+            const duration = burst ? (Math.random() * 3 + 3) : (Math.random() * 4 + 5);
+            heart.style.animationDuration = duration + 's';
+            heartsContainer.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // إطلاق قلوب هادئة من البداية
+        setInterval(() => spawnMiniHeart(false), 600);
+
+        // عزف موسيقى بيانو رومانسية هادئة مدمجة في الكود
+        let audioCtx;
+        let musicInterval;
+
+        function playRomanticMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // نغمات هادئة (ترددات موسيقية متناغمة)
+            const melody = [
+                261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63,
+                220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63,
+                174.61, 220.00, 261.63, 349.23, 392.00, 349.23, 261.63, 220.00,
+                196.00, 246.94, 293.66, 392.00, 440.00, 392.00, 293.66, 246.94
+            ];
+
+            let noteIndex = 0;
+
+            function playNote() {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(melody[noteIndex], now);
+
+                // نعومة بداية ونهاية كل نغمة لتشبه البيانو الهادئ
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.12, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 1.45);
+
+                noteIndex = (noteIndex + 1) % melody.length;
+            }
+
+            playNote();
+            if (!musicInterval) {
+                musicInterval = setInterval(playNote, 550);
+            }
+        }
+
+        let isRunning = false;
+
+        function startShow() {
+            if (isRunning) return;
+            isRunning = true;
+
+            // تشغيل الموسيقى وإطلاق دفعة من القلوب الصغيرة
+            playRomanticMusic();
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => spawnMiniHeart(true), i * 100);
+            }
+
+            const heart = document.getElementById('heart');
+            const photoFrame = document.getElementById('photoFrame');
