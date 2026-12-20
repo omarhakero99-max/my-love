@@ -207,15 +207,44 @@
             opacity: 1;
             transform: translateY(0);
         }
+        #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #2b0613 0%, #0d0105 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      cursor: pointer;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-text {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #ff8a80;
+      letter-spacing: 1px;
+      animation: heartbeat 1.3s infinite;
+    }
     </style>
 </head>
 <body>
-
+<div id="intro-overlay" onclick="closeIntro()">
+    <canvas id="rayHeartCanvas" width="320" height="320"></canvas>
+    <div class="intro-text">اضغطي هنا لفتح المفاجأة ❤️</div>
+  </div>
     <div class="floating-hearts" id="floatingHearts"></div>
 
     <div class="container">
         <div class="photo-frame" id="photoFrame">
-            <img id="slideImage" src="1.jpg" alt="Our Memories">
+            <img id="slideImage" src="jpg.1.jpeg" alt="Our Memories">
         </div>
 
         <div class="heart-wrapper" id="heart" onclick="startShow()">
@@ -303,6 +332,38 @@
                 }, 500);
             }, 3000);
         }
+        const canvas = document.getElementById('rayHeartCanvas');
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2 + 15;
+    const scale = 8;
+    let k = 0;
+    const totalSteps = 120;
+
+    function drawRayHeart() {
+      if (k >= totalSteps) return;
+      const t = (k / totalSteps) * Math.PI * 2;
+      const x = centerX + (15 * Math.pow(Math.sin(t), 3)) * scale;
+      const y = centerY - (12 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = '#ff1744';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      k++;
+      requestAnimationFrame(drawRayHeart);
+    }
+
+    drawRayHeart();
+
+    function closeIntro() {
+      document.getElementById('intro-overlay').classList.add('hidden');
+      const music = document.getElementById('bgMusic');
+      if (music) music.play().catch(() => {});
+    }
     </script>
 </body>
 </html>
